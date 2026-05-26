@@ -181,10 +181,18 @@ CREATE FUNCTION CalculaMediaEstoque(id INT)
 RETURNS DECIMAL(4,2)
 BEGIN
 	DECLARE media DECIMAL(4,2);
-	SET AVG(quantidade_disponivel);
+	
+	SELECT AVG(quantidade_disponivel) 
+    INTO media
+	FROM Estoque e
+	WHERE id_produto = id;
+    
 	RETURN media;
 END //
-DELIMITER ; 
+DELIMITER ;  
+
+SELECT nome, CalculaMediaEstoque(id) AS media_estoque
+FROM Produto p;
 
 
 -- exercicio 11
@@ -197,7 +205,15 @@ CREATE FUNCTION ContaCaracteristicas(id INT)
 RETURNS INT
 BEGIN
 	DECLARE numero INT;
-	SET 
+	
+	SELECT COUNT(id_caracteristica) 
+    INTO numero
+	FROM Produto_Caracteristica
+	WHERE id_produto = id;
+	
 	RETURN numero;
 END //
 DELIMITER ; 
+
+SELECT nome, ContaCaracteristicas(id) AS total_caracteristicas
+FROM Produto p;
