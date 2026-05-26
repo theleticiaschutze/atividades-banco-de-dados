@@ -139,29 +139,37 @@ DELIMITER ;
 -- retorna o preço com desconto. Em seguida, use essa função para calcular o preço com desconto de todos os
 -- produtos que têm desconto (desconto_usados > 0) e liste o nome do produto e o preço original e com desconto.
 DELIMITER //
-CREATE FUNCTION calcula_desconto()
+CREATE FUNCTION calcula_desconto(preco DECIMAL(10,2), desconto_usados DECIMAL(10,2))
+RETURNS DECIMAL (10,2)
 BEGIN
-	DECLARE preco_final DECIMAL(8,2)
+	DECLARE preco_final DECIMAL(10,2);
 	IF desconto_usados > 0 THEN
-	SET preco_final = preco - preco * desconto_usados;
-	END IF
+	SET preco_final = preco - desconto_usados;
+	END IF;
 	RETURN preco_final;
 END //
-DELIMITER ; 
+DELIMITER ;  
 
-CREATE FUNCTION preco_final(preco DECIMAL(8,2), desconto DECIMAL(8,2))
-RETURNS DECIMAL(8,2)
-BEGIN
-	DECLARE resultado DECIMAL(8,2);
-	
-	RETURN resultado;
-END//
--- exercicio 09
+SELECT nome AS produto, preco AS preco_original, calcula_desconto(preco, desconto_usados) AS preco_com_desconto
+FROM Produto p
+WHERE desconto_usados > 0;
+
+-- exercicio 09 -- NÃO FOI
 -- Crie uma função chamada ConverteData que recebe uma data no formato 'YYYY-MM-DD' como date e retorna a
 -- data no formato 'DD/MM/YYYY' como date. Em seguida, use essa função para listar o nome do produto e a data
 -- de lançamento formatada no formato 'DD/MM/YYYY' para todos os produtos.
 DELIMITER //
+CREATE FUNCTION converte_data(data DATE)
+RETURNS DATE
+BEGIN 
+	DECLARE formatada;
+	SET formatada = DATE_FORMAT(data, '%d/%m/%Y');
+	RETURN formatada;
+END //
 DELIMITER ; 
+
+SELECT nome, converte_data(data_lancamento) AS "Data lancamento"
+FROM Produto p;
 
 
 -- exercicio 10
@@ -169,6 +177,13 @@ DELIMITER ;
 -- disponível desse produto em todas as lojas. Em seguida, liste o nome de todos os produtos e a média da
 -- quantidade disponível para cada um.
 DELIMITER //
+CREATE FUNCTION CalculaMediaEstoque(id INT)
+RETURNS DECIMAL(4,2)
+BEGIN
+	DECLARE media DECIMAL(4,2);
+	SET AVG(quantidade_disponivel);
+	RETURN media;
+END //
 DELIMITER ; 
 
 
@@ -178,4 +193,11 @@ DELIMITER ;
 -- características para cada um.
 
 DELIMITER //
+CREATE FUNCTION ContaCaracteristicas(id INT)
+RETURNS INT
+BEGIN
+	DECLARE numero INT;
+	SET 
+	RETURN numero;
+END //
 DELIMITER ; 
