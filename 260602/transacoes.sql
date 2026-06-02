@@ -69,7 +69,22 @@ END IF;
 
 
 -- exercicio 02
-IF preco > 5.000 
+-- Reajuste de Preços em Lote: Crie uma transação que aumente em 10% o preço de todos os produtos da
+-- categoria 'Eletronico'. Antes de confirmar, verifique se algum produto ficou com preco > 5000.00. Se sim,
+-- execute ROLLBACK. Caso contrário, COMMIT.
+
+SET SQL_SAFE_UPDATES= 0;
+START TRANSACTION;
+UPDATE Produto
+SET preco = preco + preco * 0.10
+WHERE categoria LIKE 'Eletronico%';
+
+SELECT COUNT(*)
+FROM Produto
+WHERE preco > 5000 AND categoria LIKE 'Eletronico%';
+
+COMMIT;
+
 -- exercicio 03
 -- exercicio 04
 -- exercicio 05
