@@ -63,7 +63,7 @@ CREATE TABLE alertas_estoque (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	id_produto INT NOT NULL,
 	id_loja INT NOT NULL,
-	quantidade_disponivel INT, NOT NULL,
+	quantidade_disponivel INT NOT NULL,
 	data TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -73,11 +73,9 @@ CREATE TRIGGER alerta_estoque
 AFTER UPDATE ON Estoque
 FOR EACH ROW
 BEGIN
-	IF NEW.quantidade_disponivel < 5 THEN 
+	IF NEW.quantidade_disponivel < 5 && OLD.quantidade_disponivel >= 5 THEN 
 		INSERT INTO alertas_estoque (id_produto, id_loja, quantidade_disponivel)
 		VALUES (OLD.id_produto, OLD.id_loja, NEW.quantidade_disponivel);
-        SIGNAL SQLSTATE '45000'
-		SET MESSAGE_TEXT = "O estoque está abaixo de 5!";
 	END IF;
 END //
 DELIMITER ;
@@ -99,18 +97,45 @@ CREATE TRIGGER tipo_incompativel
 BEFORE INSERT ON Produto
 FOR EACH ROW
 BEGIN
-	IF tipo = 'Novo' && 
+	IF NEW.tipo = 'Novo' && NEW.desconto_usados > 0 THEN 
 	SIGNAL SQLSTATE '45000'
-	SET MESSAGE_TEXT = "!";
+	SET MESSAGE_TEXT = "Erro ao colocar produto novo e com desconto de usado!";
+    END IF;
 END //
 DELIMITER ;
+
+-- teste
+INSERT INTO Produto (nome, descricao, preco, tipo, categoria, desconto_usados) VALUES 
+( "Almofada zeeeeen", "Uma almofada fofinha para aconchegar nos estudos", 66.66, "Novo", "Acessorios", 5.00);
 
 
 
 -- exercicio 05
+-- Log de Características Associadas: Crie uma tabela log_caracteristicas e uma trigger AFTER
+-- INSERT na tabela Produto_Caracteristica que registre o id_produto, id_caracteristica, valor e a
+-- data/hora da associação.
+
+-- tabela
+CREATE TABLE log_caracteristicas (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	id_produto INT NOT NULL,
+	id_caracteristica INT NOT NULL,
+	valor INT NOT NULL,
+	data TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 DELIMITER //
-CREATE TRIGGER
-BEFORE INSERT ON
+CREATE TRIGGER log_caracteristicas
+AFTER INSERT ON Produto_caracteristica
+FOR EACH ROW
 BEGIN
+	INSERT INTO log_caracteristicas (id_produto, id_caracteristica, valor)
+	VALUES (OLD.id_produto, OLD.id_caracteristica, NEW.valor);
 END //
 DELIMITER ;
+
+-- testando
+INSERT INTO Produto_caracteristica (id_produto, id_caracteristica, valor) VALUES 
+( 13, 1, "sistema baseado na linguagem lua"),
+( 13, 2, "Tela tipo e-ink, não prejudica olhos");
